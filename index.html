@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <!-- Google Fonts (Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root { 
+      --bg-color: #F0F7FA; 
+      --main-bg: #FFFFFF; 
+      --primary-text-color: #0D4A6E; 
+      --secondary-text-color: #333; 
+      --accent-color: #007B9E; 
+      --accent-hover-color: #00627e; 
+      --border-color: #DDE4E9; 
+    } 
+    
+    body { 
+      font-family: 'Noto Sans JP', sans-serif; 
+      background-color: var(--bg-color); 
+      color: var(--secondary-text-color); 
+      margin: 0; 
+      padding: 20px; 
+    } 
+    
+    .main-container {
+      max-width: 1400px;
+      margin: 30px auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+    
+    .container {
+      background-color: var(--main-bg);
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(13, 74, 110, 0.1);
+      border: 1px solid var(--border-color);
+      padding: 35px 40px;
+      height: fit-content;
+      min-height: 600px;
+      max-width: 100%;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    
+    .container h2 {
+      color: var(--primary-text-color);
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0 0 25px 0;
+    }
+    
+    h1 { 
+      color: var(--primary-text-color); 
+      text-align: center; 
+      font-size: 26px; 
+      font-weight: 700; 
+      margin-bottom: 35px; 
+    } 
+    
+    .form-group { 
+      margin-bottom: 22px; 
+    } 
+    
+    label { 
+      display: block; 
+      font-weight: 700; 
+      margin-bottom: 10px; 
+      color: var(--primary-text-color); 
+      font-size: 15px; 
+    } 
+    
+    input[type="text"], input[type="date"], input[type="number"], textarea, select { 
+      width: 100% !important; 
+      padding: 12px 14px; 
+      border: 1px solid var(--border-color); 
+      border-radius: 8px; 
+      box-sizing: border-box !important; 
+      font-size: 16px; 
+      background-color: #F8FAFC; 
+      transition: border-color 0.3s, box-shadow 0.3s; 
+      font-family: 'Noto Sans JP', sans-serif; 
+      max-width: 100% !important;
+      overflow: hidden;
+    } 
+    
+    input[type="text"]:focus, input[type="date"]:focus, input[type="number"]:focus, textarea:focus, select:focus { 
+      border-color: var(--accent-color); 
+      box-shadow: 0 0 0 3px rgba(0, 123, 158, 0.1); 
+      outline: none; 
+      background-color: #fff; 
+    }
+    
+    /* 日付入力フィールド専用のスタイル */
+    input[type="date"] {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    /* iOS Safari対応：ズームを防ぐ */
+    @media screen and (-webkit-min-device-pixel-ratio: 0) {
+      input[type="date"] {
+        font-size: 16px !important;
+        -webkit-appearance: none;
+        appearance: none;
+        -webkit-border-radius: 8px;
+        border-radius: 8px;      }
+    
+    textarea {
+      height: 100px;
+      resize: vertical;
+    }    button { 
+      width: 100%; 
+      padding: 14px; 
+      background-color: var(--accent-color); 
+      color: white; 
+      border: none; 
+      border-radius: 8px; 
+      font-size: 18px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      transition: background-color 0.3s; 
+      margin-top: 10px; 
+      font-family: 'Noto Sans JP', sans-serif; 
+    } 
+    
+    button:hover { 
+      background-color: var(--accent-hover-color); 
+    } 
+    
+    button:disabled { 
+      background-color: #a0a0a0; 
+      cursor: not-allowed; 
+    } 
+    
+    #status { 
+      text-align: center; 
+      margin-top: 20px; 
+      font-weight: 700; 
+      font-size: 16px; 
+    } 
+    
+    .success { 
+      color: #28a745; 
+    } 
+    
+    .error { 
+      color: #dc3545; 
+    } 
+    
+    hr { 
+      border: none; 
+      border-top: 1px solid var(--border-color); 
+      margin: 35px 0; 
+    }
+    
+    .total-display {
+      background-color: #f8f9fa;
+      border: 2px solid var(--accent-color);
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    
+    .total-amount {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+    
+    .amount-input-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    
+    .data-list {
+      background-color: var(--main-bg);
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(13, 74, 110, 0.1);
+      border: 1px solid var(--border-color);
+      padding: 35px 40px;
+      height: fit-content;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .unified-content {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .data-item {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 15px 0;
+      margin-bottom: 15px;
+      box-shadow: none;
+      border-bottom: none;
+    }
+    
+    .data-item:last-child {
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    
+    .data-item:hover {
+      box-shadow: none;
+      background-color: #f8f9fa;
+      border-radius: 0;
+      padding: 15px 0;
+      margin: 0 0 15px 0;
+    }
+    
+    .data-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: none;
+    }
+    
+    .data-date {
+      font-weight: 700;
+      color: var(--primary-text-color);
+      font-size: 16px;
+    }
+    
+    .data-total {
+      font-weight: 700;
+      color: var(--accent-color);
+      font-size: 18px;
+    }
+    
+    .data-notes {
+      margin-bottom: 10px;
+      color: var(--secondary-text-color);
+      font-style: italic;
+    }
+    
+    .data-amounts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      font-size: 14px;
+    }
+    
+    .amount-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      background-color: transparent;
+      border-radius: 0;
+      border: none;
+      border-bottom: none;
+    }
+    
+    .amount-item:last-child {
+      border-bottom: none;
+    }
+    
+    .amount-label {
+      font-weight: 600;
+      color: var(--secondary-text-color);
+    }
+    
+    .amount-value {
+      font-weight: 700;
+      color: var(--primary-text-color);
+    }
+    
+    .data-actions {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: none;
+      text-align: right;
+    }
+    
+    .edit-btn {
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      width: auto;
+    }
+    
+    .edit-btn:hover {
+      background-color: var(--accent-hover-color);
+    }
+    
+    .update-button-container {
+      text-align: center;
+      margin-top: 20px;
+      padding: 20px 0;
+      border-top: 1px solid #e0e0e0;
+    }
+    
+    .update-btn {
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      width: auto;
+      min-width: 120px;
+    }
+    
+    .update-btn:hover {
+      background-color: var(--accent-hover-color);
+    }
+    
+    .chart-section {
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    
+    .chart-section h3 {
+      margin: 0 0 20px 0;
+      color: var(--primary-text-color);
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+    }
+    
+    .chart-wrapper {
+      position: relative;
+      height: 600px;
+      width: 100%;
+      overflow: visible;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 600px;
+    }
+    
+    .chart-wrapper canvas {
+      max-height: 100%;
+      max-width: 100%;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+      display: block;
+    }
+    
+    #dataList {
+      flex: 1;
+      min-height: 200px;
+      overflow-y: auto;
+      max-height: 400px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    #dataList::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    #dataList::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+    
+    #dataList::-webkit-scrollbar-thumb {
+      background: var(--accent-color);
+      border-radius: 4px;
+    }
+    
+    #dataList::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-hover-color);
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--secondary-text-color);
+      font-style: italic;
+    }
+    
+    .edit-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .edit-modal-content {
+      background-color: var(--main-bg);
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(13, 74, 110, 0.1);
+      border: 1px solid var(--border-color);
+      padding: 35px 40px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 90%;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .edit-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .edit-modal-header h3 {
+      margin: 0;
+      color: var(--primary-text-color);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background-color: var(--border-color);
+      color: var(--secondary-text-color);
+      border: none;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    
+    .close-btn:hover {
+      background-color: #c1c7cd;
+    }
+
+    .edit-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .edit-form .form-group {
+      margin-bottom: 0; /* Remove default margin for form-group */
+    }
+
+    .edit-form label {
+      font-weight: 700;
+      color: var(--primary-text-color);
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .edit-form input[type="date"],
+    .edit-form input[type="number"],
+    .edit-form textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 16px;
+      background-color: #F8FAFC;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    .edit-form input[type="date"]:focus,
+    .edit-form input[type="number"]:focus,
+    .edit-form textarea:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(0, 123, 158, 0.1);
+      outline: none;
+      background-color: #fff;
+    }
+
+    .edit-form .total-display {
+      background-color: #f8f9fa;
+      border: 2px solid var(--accent-color);
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      margin: 0; /* Remove default margin */
+    }
+
+    .edit-form .total-amount {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .edit-form-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .edit-form-actions .cancel-btn,
+    .edit-form-actions .save-btn {
+      flex: 1;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .edit-form-actions .cancel-btn {
+      background-color: var(--border-color);
+      color: var(--secondary-text-color);
+      border: none;
+    }
+
+    .edit-form-actions .cancel-btn:hover {
+      background-color: var(--border-color);
+    }
+
+    .edit-form-actions .save-btn {
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+    }
+
+    .edit-form-actions .save-btn:hover {
+      background-color: var(--accent-hover-color);
+    }
+
+    .edit-amount-input {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .edit-amount-input label {
+      font-weight: 600;
+      color: var(--secondary-text-color);
+      font-size: 14px;
+    }
+
+    .edit-amount-input input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 15px;
+      background-color: #F8FAFC;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .edit-amount-input input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(0, 123, 158, 0.1);
+      outline: none;
+      background-color: #fff;
+    }
+    
+    @media (max-width: 1200px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .container {
+        padding: 25px 20px;
+      }
+      
+      .data-list {
+        padding: 25px 20px;
+        min-height: 500px;
+      }
+      
+      .chart-section {
+        padding: 20px 0;
+      }
+      
+      .chart-wrapper {
+        height: 250px;
+      }
+      
+      #dataList {
+        max-height: 350px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 15px;
+      }
+      
+      .main-container {
+        margin: 20px auto;
+        gap: 15px;
+      }
+      
+      .container {
+        padding: 20px 15px !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+      }
+      
+      .data-list {
+        padding: 20px 15px;
+        min-height: 400px;
+      }
+      
+      .chart-section {
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+      
+      .chart-wrapper {
+        height: 450px;
+        width: 100%;
+        overflow: visible;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 450px;
+      }
+      
+      .chart-wrapper canvas {
+        max-height: 100%;
+        max-width: 100%;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+        display: block;
+      }
+      
+      .chart-section h3 {
+        font-size: 16px;
+        margin-bottom: 15px;
+      }
+      
+      #dataList {
+        max-height: 300px;
+      }
+      
+      /* スマホ版での入力フィールドの調整 */
+      .form-group {
+        margin-bottom: 18px;
+      }
+      
+      label {
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      
+      input[type="text"], input[type="date"], input[type="number"], textarea, select {
+        width: 100% !important;
+        padding: 10px 12px;
+        font-size: 16px !important;
+        box-sizing: border-box !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        min-width: 0 !important;
+      }
+      
+      /* 日付入力フィールドの特別な調整 */
+      input[type="date"] {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        font-size: 16px !important;
+        padding: 10px 8px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        -webkit-appearance: none !important;
+        -webkit-border-radius: 8px !important;
+        appearance: none !important;
+        border-radius: 8px !important;
+      }
+      /* テキストエリアの調整 */
+      textarea {
+        height: 80px;
+        resize: vertical;
+      }
+      
+      /* ボタンの調整 */
+      button {
+        padding: 12px;
+        font-size: 16px;
+      }
+      
+      /* タイトルの調整 */
+      h1 {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+      
+      h2 {
+        font-size: 18px;
+        margin-bottom: 20px;
+      }
+    }
+    
+    /* より小さい画面サイズ（480px以下）への対応 */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      .main-container {
+        margin: 15px auto;
+        gap: 10px;
+      }
+      
+      .container {
+        padding: 15px 10px !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+      }
+      
+      .data-list {
+        padding: 15px 10px;
+        min-height: 350px;
+      }
+      
+      /* 入力フィールドのさらなる調整 */
+      input[type="text"], input[type="date"], input[type="number"], textarea, select {
+        padding: 8px 10px !important;
+        font-size: 16px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+      
+      /* 日付入力フィールドの特別な調整 */
+      input[type="date"] {
+        padding: 8px 6px !important;
+        font-size: 16px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        -webkit-appearance: none !important;
+        -webkit-border-radius: 8px !important;
+        appearance: none !important;
+        border-radius: 8px !important;
+      }
+      /* タイトルの調整 */
+      h1 {
+        font-size: 18px;
+        margin-bottom: 15px;
+      }
+      
+      h2 {
+        font-size: 16px;
+        margin-bottom: 15px;
+      }
+      
+      /* グラフの調整 */
+      .chart-wrapper {
+        height: 400px;
+        width: 100%;
+        overflow: visible;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+      }
+      
+      .chart-wrapper canvas {
+        max-height: 100%;
+        max-width: 100%;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+        display: block;
+      }
+      
+      #dataList {
+        max-height: 250px;
+      }
+    }
+
+    /* グラフのレスポンシブ対応を強化 */
+    .chart-section {
+      width: 100%;
+      overflow: visible;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    
+    /* グラフの凡例をスマホ版で最適化 */
+    @media (max-width: 768px) {
+      .chart-wrapper canvas {
+        max-height: 100%;
+        max-width: 100%;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+      }
+      
+      /* グラフの凡例を調整 */
+      .chart-wrapper {
+        padding: 0 15px;
+      }
+      
+      /* グラフセクションの余白を調整 */
+      .chart-section {
+        margin-bottom: 20px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .chart-wrapper {
+        padding: 0 10px;
+      }
+      
+      .chart-wrapper canvas {
+        max-height: 100%;
+        max-width: 100%;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+      }
+      
+      /* グラフセクションの余白を調整 */
+      .chart-section {
+        margin-bottom: 15px;
+      }
+    }
+    }  </style>
+</head>
+<body>
+  <div class="main-container">
+    <!-- 入力フォーム -->
+    <div class="container">
+      <h1>ヨシカワ 変動費入力フォーム</h1>
+      <form id="reportForm">
+
+          <div class="form-group">
+          <label for="reportDate">作業日付</label>
+          <input type="date" id="reportDate" required>
+          </div>
+
+          <div class="form-group">
+          <label for="notes">備考</label>
+          <textarea id="notes" placeholder="備考を入力してください"></textarea>
+          </div>
+
+        <hr>
+
+          <div class="form-group">
+          <label style="font-weight: 700; color: var(--primary-text-color);">【変動費項目】</label>
+        </div>
+
+        <div id="amountInputs" class="amount-input-group">
+          <!-- 動的に生成される金額入力フィールド -->
+        </div>
+        
+        <div class="total-display">
+          <label style="font-weight: 700; color: var(--primary-text-color);">合計金額</label>
+          <div class="total-amount" id="totalAmount">¥0</div>
+        </div>
+        
+        <button type="submit">変動費を記録</button>
+      </form>
+      
+      <div id="status"></div>
+        </div>
+
+    <!-- データリスト -->
+    <div class="container">
+      <h2>変動費記録一覧</h2>
+      <div class="data-list">
+        
+        <!-- 月別変動費グラフと記録一覧を統合 -->
+        <div class="unified-content">
+          <div class="chart-section">
+            <div class="chart-wrapper">
+              <canvas id="monthlyChart"></canvas>
+              <div id="chartFallback" style="display: none; text-align: center; padding: 20px; color: #666;">
+                <p>グラフの読み込み中...</p>
+              </div>
+        </div>
+      </div>
+
+          <div id="dataList">
+            <!-- データがここに表示されます -->
+          </div>
+      </div>
+
+        <div class="update-button-container">
+          <button type="button" onclick="loadVariableCostRecords()" class="update-btn">更新</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let variableCostHeaders = [];
+    let amountInputs = [];
+
+    // ページ読み込み時の初期化
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('=== ページ初期化開始 ===');
+        
+        // 現在の日付を設定
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        document.getElementById('reportDate').value = `${year}-${month}-${day}`;
+        
+        console.log('日付設定完了:', document.getElementById('reportDate').value);
+        
+        // 変動費項目のヘッダーを読み込み、完了後にデータリストを読み込む
+        loadVariableCostHeaders().then(() => {
+            console.log('ヘッダー読み込み完了、データリストの読み込みを開始');
+            // 少し遅延を入れてからデータリストを読み込む
+            setTimeout(() => {
+                loadVariableCostRecords();
+            }, 500);
+        }).catch(error => {
+            console.error('ヘッダー読み込みでエラーが発生しました:', error);
+            // エラー時もデータリストの読み込みを試行
+            setTimeout(() => {
+                loadVariableCostRecords();
+            }, 1000);
+        });
+        
+        // フォールバック: 5秒後にデータリストの読み込みを強制実行
+        setTimeout(() => {
+            if (!variableCostHeaders || variableCostHeaders.length === 0) {
+                console.log('フォールバック: 強制的にデータリストの読み込みを実行');
+                loadVariableCostRecords();
+            }
+        }, 5000);
+        
+        // グラフ用のcanvas要素の存在をチェック
+        setTimeout(() => {
+          const canvas = document.getElementById('monthlyChart');
+          if (canvas) {
+            console.log('グラフ用canvas要素が確認されました');
+            // canvasのサイズを初期化（レスポンシブ対応）
+            const chartWrapper = canvas.closest('.chart-wrapper');
+            if (chartWrapper) {
+              const resizeCanvas = () => {
+                const rect = chartWrapper.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                canvas.style.width = rect.width + 'px';
+                canvas.style.height = rect.height + 'px';
+                const ctx = canvas.getContext('2d');
+                ctx.scale(dpr, dpr);
+                console.log('Canvas サイズ設定:', rect.width, 'x', rect.height, 'DPR:', dpr);
+              };
+              
+              resizeCanvas();
+              
+              // リサイズイベントリスナーを追加
+              window.addEventListener('resize', resizeCanvas);
+            }
+        } else {
+            console.error('グラフ用canvas要素が見つかりません');
+          }
+        }, 1000);
+        
+        console.log('=== ページ初期化完了 ===');
+    });
+
+    // フォームの初期化
+    function initializeForm() {
+      // 今日の日付を設定
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('reportDate').value = today;
+      
+      // 変動費ヘッダーを読み込み（完了後にデータリストを読み込み）
+      loadVariableCostHeaders();
+    }
+
+    // イベントリスナーの設定
+    function setupEventListeners() {
+      // フォーム送信
+      document.getElementById('reportForm').addEventListener('submit', handleSubmit);
+    }
+
+    // 変動費ヘッダーを読み込み
+    function loadVariableCostHeaders() {
+      return new Promise((resolve, reject) => {
+        console.log('=== loadVariableCostHeaders 開始 ===');
+        
+        google.script.run
+            .withSuccessHandler(function(headers) {
+            console.log('ヘッダー取得成功:', headers);
+            variableCostHeaders = headers;
+            generateAmountInputs();
+            console.log('=== loadVariableCostHeaders 完了 ===');
+            resolve(); // ヘッダー読み込み成功時にresolve
+          })
+            .withFailureHandler(function(error) {
+            console.error('変動費ヘッダーの読み込みに失敗しました:', error);
+            // エラー時はデフォルトのヘッダーを使用
+            variableCostHeaders = [
+              '記録日時', '作業日付', '備考', '合計',
+              '外注費', '接待交際費', '雑費', '消耗品費（文具・現場備品）', 
+              '車両費（ガソリン）', 'アルバイト費', '廃材処分費', 'レンタル賃料（トラック・現場工具）'
+            ];
+            generateAmountInputs();
+            console.log('デフォルトヘッダーを使用');
+            console.log('=== loadVariableCostHeaders 完了（デフォルト） ===');
+            resolve(); // デフォルトヘッダー使用時もresolve
+          })
+          .getVariableCostHeaders();
+      });
+    }
+
+    // 変動費記録データを読み込み
+    function loadVariableCostRecords() {
+      // ヘッダーが読み込まれていない場合は処理しない
+      if (!variableCostHeaders || variableCostHeaders.length === 0) {
+        console.log('ヘッダーが読み込まれていないため、データリストの読み込みをスキップします');
+        document.getElementById("dataList").innerHTML = "<p class=\"loading\">ヘッダー情報を読み込み中...</p>";
+        return;
+      
+      }
+      console.log('=== loadVariableCostRecords 開始 ===');      document.getElementById("dataList").innerHTML = "<p class=\"loading\">データを読み込み中...</p>";
+      console.log('現在のヘッダー:', variableCostHeaders);
+      
+      // データ取得の開始時刻を記録
+      const startTime = new Date();
+      console.log('データ取得開始時刻:', startTime);
+      
+      // Google Apps Scriptの実行を試行
+      try {
+        google.script.run
+            .withSuccessHandler(function(records) {
+            const endTime = new Date();
+            console.log('データ取得完了時刻:', endTime);
+            console.log('データ取得にかかった時間:', endTime - startTime, 'ミリ秒');
+            
+            console.log('Google Apps Scriptから返されたデータ:', records);
+            console.log('データの型:', typeof records);
+            console.log('データの長さ:', records ? records.length : 'undefined');
+            
+            if (records && records.length > 0) {
+              console.log('最初のレコード:', records[0]);
+              console.log('最後のレコード:', records[records.length - 1]);
+              
+              // データの詳細を確認
+              records.forEach((record, index) => {
+                console.log(`レコード${index + 1}:`, record);
+              });
+              
+              displayVariableCostRecords(records);
+              drawMonthlyChart(records); // データリスト表示後にグラフを描画
+            } else if (records === null) {
+              console.log('Google Apps Scriptからnullが返されました');
+              document.getElementById('dataList').innerHTML = '<p>データがnullとして返されました。Google Apps Scriptの実行に問題がある可能性があります。</p>';
+            } else if (records === undefined) {
+              console.log('Google Apps Scriptからundefinedが返されました');
+              document.getElementById('dataList').innerHTML = '<p>データがundefinedとして返されました。Google Apps Scriptの実行に問題がある可能性があります。</p>';
+            } else if (records.length === 0) {
+              console.log('データが空の配列として返されました');
+              document.getElementById('dataList').innerHTML = '<p>記録データがありません。</p>';
+            }
+          })
+            .withFailureHandler(function(error) {
+            const endTime = new Date();
+            console.error('変動費記録データの読み込みに失敗しました:', error);
+            console.error('エラー発生時刻:', endTime);
+            console.error('エラーまでの処理時間:', endTime - startTime, 'ミリ秒');
+            
+            document.getElementById('dataList').innerHTML = '<p>データの読み込みに失敗しました: ' + error.message + '</p>';
+          })
+            .getVariableCostRecords();
+          
+      } catch (e) {
+        console.error('Google Apps Scriptの実行でエラーが発生しました:', e);
+        document.getElementById('dataList').innerHTML = '<p>Google Apps Scriptの実行でエラーが発生しました: ' + e.message + '</p>';
+      }
+    }
+
+    // 変動費記録データを表示
+    function displayVariableCostRecords(records) {
+      const container = document.getElementById('dataList');
+      
+      if (!records || records.length === 0) {
+        container.innerHTML = '<p>記録データがありません。</p>';
+        return;
+      }
+      
+      container.innerHTML = '';
+      
+      records.forEach((record, index) => {
+        const dataItem = document.createElement('div');
+        dataItem.className = 'data-item';
+        
+        // 作業日付をフォーマット（タイムゾーン問題を解決）
+        let workDate;
+        if (record[1]) {
+          if (typeof record[1] === 'string') {
+            // 文字列の場合は直接パース
+            workDate = new Date(record[1]);
+          } else if (record[1] instanceof Date) {
+            // Dateオブジェクトの場合はそのまま使用
+            workDate = record[1];
+        } else {
+            // その他の場合は現在日時を使用
+            workDate = new Date();
+        }
+        } else {
+          workDate = new Date();
+        }
+        
+        // 日本時間に調整（UTC+9）
+        const japanTime = new Date(workDate.getTime() + (9 * 60 * 60 * 1000));
+        
+        // 日付を文字列として取得（YYYY-MM-DD形式）
+        const year = japanTime.getUTCFullYear();
+        const month = japanTime.getUTCMonth() + 1;
+        const day = japanTime.getUTCDate();
+        
+        const formattedDate = `${year}年${month}月${day}日`;
+        
+        console.log(`レコード${index + 1}の日付処理:`, {
+          original: record[1],
+          parsed: workDate,
+          japanTime: japanTime,
+          formatted: formattedDate
+        });
+        
+        // 合計金額を取得
+        const total = record[3] || 0;
+        
+        // 備考を取得
+        const notes = record[2] || '';
+        
+        // 金額項目のデータを構築
+        let amountsHTML = '';
+        for (let i = 4; i < record.length; i++) {
+          if (record[i] && record[i] !== '' && record[i] !== 0) {
+            const header = variableCostHeaders[i] || `項目${i}`;
+            amountsHTML += `
+              <div class="amount-item">
+                <span class="amount-label">${header}</span>
+                <span class="amount-value">¥${Number(record[i]).toLocaleString()}</span>
+              </div>
+            `;
+          }
+        }
+        
+        dataItem.innerHTML = `
+          <div class="data-header">
+            <div class="data-date">${formattedDate}</div>
+            <div class="data-total">¥${Number(total).toLocaleString()}</div>
+          </div>
+          ${notes ? `<div class="data-notes">${notes}</div>` : ''}
+          <div class="data-amounts">
+            ${amountsHTML}
+          </div>
+          <div class="data-actions">
+            <button type="button" class="edit-btn" onclick="editRecord(${index}, ${JSON.stringify(record).replace(/"/g, '&quot;')})">
+              編集
+            </button>
+          </div>
+        `;
+        
+        container.appendChild(dataItem);
+      });
+    }
+
+    // 金額入力フィールドを動的に生成
+    function generateAmountInputs() {
+      const container = document.getElementById('amountInputs');
+      container.innerHTML = '';
+      amountInputs = [];
+
+      // 金額項目のヘッダーを特定（記録日時、作業日付、備考、合計以外）
+      const amountHeaders = variableCostHeaders.filter((header, index) => 
+        index > 3 && header !== '記録日時' && header !== '作業日付' && header !== '備考' && header !== '合計'
+      );
+
+      amountHeaders.forEach(header => {
+        const inputGroup = document.createElement('div');
+        inputGroup.className = 'form-group';
+        
+        const label = document.createElement('label');
+        label.setAttribute('for', `amount_${header}`);
+        label.textContent = header;
+        
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.id = `amount_${header}`;
+        input.min = '0';
+        input.step = '1';
+        input.placeholder = `${header}を入力してください（円）`;
+        input.addEventListener('input', calculateTotal);
+        
+        inputGroup.appendChild(label);
+        inputGroup.appendChild(input);
+        container.appendChild(inputGroup);
+        
+        amountInputs.push({
+          header: header,
+          input: input
+        });
+      });
+    }
+
+    // 合計を計算
+    function calculateTotal() {
+      let total = 0;
+      amountInputs.forEach(item => {
+        const value = Number(item.input.value) || 0;
+        total += value;
+      });
+      
+      document.getElementById('totalAmount').textContent = `¥${total.toLocaleString()}`;
+    }
+
+    // フォーム送信処理
+    function handleSubmit(event) {
+      event.preventDefault();
+      
+      const submitBtn = event.target.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送信中...';
+      
+      const formData = collectFormData();
+      
+        google.script.run
+        .withSuccessHandler(function(response) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+          
+          if (response.status === 'success') {
+            showStatus(response.message, 'success');
+            document.getElementById('reportForm').reset();
+            document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+            // 金額入力フィールドをクリア
+            amountInputs.forEach(item => {
+              item.input.value = '';
+            });
+            calculateTotal();
+            
+            // データリストを更新
+            loadVariableCostRecords();
+        } else {
+            showStatus(response.message, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+          showStatus('エラーが発生しました: ' + error.message, 'error');
+        })
+        .saveVariableCost(formData);
+    }
+
+    // フォームデータの収集
+    function collectFormData() {
+      const formData = {
+        reportDate: document.getElementById('reportDate').value,
+        notes: document.getElementById('notes').value
+      };
+      
+      // 金額項目のデータを収集
+      amountInputs.forEach(item => {
+        formData[item.header] = item.input.value || '0';
+      });
+      
+      return formData;
+    }
+
+    // ステータス表示
+    function showStatus(message, type) {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = type;
+      status.style.display = 'block';
+      
+      setTimeout(() => {
+        status.style.display = 'none';
+      }, 5000);
+    }
+    
+    // レコードを編集
+    function editRecord(index, record) {
+      console.log('編集開始:', index, record);
+      
+      // 編集モーダルを作成
+      const modal = document.createElement('div');
+      modal.className = 'edit-modal';
+      // 日付値を安全に取得
+      let editDateValue = "";
+      if (record[1] instanceof Date) {
+        editDateValue = record[1].toISOString().split("T")[0];
+      } else if (typeof record[1] === "string") {
+        if (record[1].includes("T")) {
+          editDateValue = record[1].split("T")[0];
+        } else if (record[1].includes("-")) {
+          editDateValue = record[1];
+        } else {
+          editDateValue = record[1].replace(/\//g, "-");
+        }
+        } else {
+        editDateValue = new Date().toISOString().split("T")[0];
+      }
+
+      modal.innerHTML = `
+        <div class="edit-modal-content">
+          <div class="edit-modal-header">
+            <h3>変動費記録の編集</h3>
+            <button type="button" class="close-btn" onclick="closeEditModal()">&times;</button>
+          </div>
+          <form id="editForm" class="edit-form">
+            <div class="form-group">
+              <label for="editDate">作業日付</label>
+              <input type="date" id="editDate" value="${editDateValue}" required>
+            </div>
+            <div class="form-group">
+              <label for="editNotes">備考</label>
+              <textarea id="editNotes">${record[2] || ''}</textarea>
+            </div>
+            <div class="form-group">
+              <label>変動費項目</label>
+              <div id="editAmountInputs">
+                ${generateEditAmountInputs(record)}
+              </div>
+            </div>
+            <div class="form-group">
+              <label>合計</label>
+              <div id="editTotalAmount" class="total-display">¥0</div>
+            </div>
+            <div class="edit-form-actions">
+              <button type="button" class="cancel-btn" onclick="closeEditModal()">キャンセル</button>
+              <button type="submit" class="save-btn" id="editSaveBtn">保存</button>
+            </div>
+          </form>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      
+      // 編集フォームのイベントリスナーを設定
+      setupEditFormEvents(index, record);
+      
+      // 合計を計算
+      calculateEditTotal();
+    }
+    
+    // 編集用の金額入力フィールドを生成
+    function generateEditAmountInputs(record) {
+      let html = '';
+      for (let i = 4; i < record.length; i++) {
+        const header = variableCostHeaders[i] || `項目${i}`;
+        const value = record[i] || '';
+        html += `
+          <div class="edit-amount-input">
+            <label for="edit_${i}">${header}</label>
+            <input type="number" id="edit_${i}" value="${value}" min="0" step="1" onchange="calculateEditTotal()">
+          </div>
+        `;
+      }
+      return html;
+    }
+    
+    // 編集フォームのイベントリスナーを設定
+    function setupEditFormEvents(index, record) {
+      console.log('=== setupEditFormEvents 開始 ===');
+      const form = document.getElementById('editForm');
+      console.log('編集フォーム要素:', form);
+      
+      if (!form) {
+        console.error('編集フォームが見つかりません');
+        return;
+      }
+      
+      // 既存のイベントリスナーを削除
+      const newForm = form.cloneNode(true);
+      form.parentNode.replaceChild(newForm, form);
+      
+      // 新しいフォームにイベントリスナーを設定
+      newForm.addEventListener('submit', function(e) {
+        console.log('編集フォームのsubmitイベントが発生しました');
+        e.preventDefault();
+        console.log('submitイベントのデフォルト動作をキャンセルしました');
+        saveEditedRecord(index, record);
+      });
+      
+      // 保存ボタンにも直接クリックイベントを追加（フォールバック）
+      const saveBtn = newForm.querySelector('.save-btn');
+      const saveBtnById = newForm.querySelector('#editSaveBtn');
+      
+      if (saveBtn) {
+        console.log('保存ボタンにクリックイベントを追加しました（クラスベース）');
+        saveBtn.addEventListener('click', function(e) {
+          console.log('保存ボタンがクリックされました（クラスベース）');
+          e.preventDefault();
+          saveEditedRecord(index, record);
+        });
+      }
+      
+      if (saveBtnById) {
+        console.log('保存ボタンにクリックイベントを追加しました（IDベース）');
+        saveBtnById.addEventListener('click', function(e) {
+          console.log('保存ボタンがクリックされました（IDベース）');
+          e.preventDefault();
+          saveEditedRecord(index, record);
+        });
+      }
+      
+      console.log('=== setupEditFormEvents 完了 ===');
+    }
+    
+    // 編集されたレコードを保存
+    function saveEditedRecord(index, record) {
+      console.log('=== saveEditedRecord 開始 ===');
+      console.log('インデックス:', index);
+      console.log('元のレコード:', record);
+      
+      const editDate = document.getElementById('editDate').value;
+      const editNotes = document.getElementById('editNotes').value;
+      
+      console.log('編集された日付:', editDate);
+      console.log('編集された備考:', editNotes);
+      
+      // 金額項目のデータを収集
+      const editedRecord = [...record];
+      editedRecord[1] = editDate; // 作業日付
+      editedRecord[2] = editNotes; // 備考
+      
+      let total = 0;
+      for (let i = 4; i < record.length; i++) {
+        const value = Number(document.getElementById(`edit_${i}`).value) || 0;
+        editedRecord[i] = value;
+        total += value;
+        console.log(`項目${i} (${variableCostHeaders[i]}): ${value}`);
+      }
+      editedRecord[3] = total; // 合計
+      
+      console.log('保存する編集データ:', editedRecord);
+      console.log('合計金額:', total);
+      
+      // 記録日時を保持（更新時は変更しない）
+      editedRecord[0] = record[0];
+      console.log('保持する記録日時:', editedRecord[0]);
+      console.log('検索基準となる作業日付:', editedRecord[1]);
+      
+      console.log('Google Apps Scriptの呼び出しを開始します...');
+      
+      // Google Apps Scriptに保存
+        google.script.run
+        .withSuccessHandler(function(response) {
+          console.log('Google Apps Script成功レスポンス:', response);
+          if (response && response.status === 'success') {
+            showStatus('レコードを更新しました', 'success');
+            closeEditModal();
+            // データリストを更新
+            loadVariableCostRecords();
+        } else {
+            const errorMsg = response ? response.message : '不明なエラー';
+            console.error('更新失敗:', errorMsg);
+            showStatus('更新に失敗しました: ' + errorMsg, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          console.error('Google Apps Script実行エラー:', error);
+          console.error('エラーの詳細:', error.message, error.stack);
+          showStatus('エラーが発生しました: ' + error.message, 'error');
+        })
+        .updateVariableCostRecord(index, editedRecord);
+        
+      console.log('=== saveEditedRecord 完了 ===');
+    }
+    
+    // 編集モーダルを閉じる
+    function closeEditModal() {
+      const modal = document.querySelector('.edit-modal');
+      if (modal) {
+        modal.remove();
+      }
+    }
+    
+    // 編集フォームの合計を計算
+    function calculateEditTotal() {
+      let total = 0;
+      for (let i = 4; i < variableCostHeaders.length; i++) {
+        const input = document.getElementById(`edit_${i}`);
+        if (input) {
+          total += Number(input.value) || 0;
+        }
+      }
+      document.getElementById('editTotalAmount').textContent = `¥${total.toLocaleString()}`;
+    }
+    
+    // 月別変動費グラフを描画
+    function drawMonthlyChart(records) {
+      if (!records || records.length === 0) {
+        console.log('グラフ描画: データがありません');
+                return;
+            }
+      
+      console.log('グラフ描画開始:', records.length, '件のレコード');
+      
+      // 月別データを集計（各項目別）
+      const monthlyData = {};
+      const itemNames = [];
+      
+      // 項目名を収集（ヘッダーから）
+      for (let i = 4; i < variableCostHeaders.length; i++) {
+        if (variableCostHeaders[i] && variableCostHeaders[i] !== '記録日時' && variableCostHeaders[i] !== '作業日付' && variableCostHeaders[i] !== '備考' && variableCostHeaders[i] !== '合計') {
+          itemNames.push(variableCostHeaders[i]);
+        }
+      }
+      
+      console.log('グラフ表示項目:', itemNames);
+      
+      // 各月の各項目のデータを初期化
+      records.forEach(record => {
+        if (record[1]) { // 作業日付が存在する場合
+          let workDate;
+          if (typeof record[1] === 'string') {
+            workDate = new Date(record[1]);
+          } else if (record[1] instanceof Date) {
+            workDate = record[1];
+        } else {
+            workDate = new Date();
+          }
+          
+          // 日本時間に調整（UTC+9）
+          const japanTime = new Date(workDate.getTime() + (9 * 60 * 60 * 1000));
+          
+          const monthKey = `${japanTime.getUTCFullYear()}-${String(japanTime.getUTCMonth() + 1).padStart(2, '0')}`;
+          
+          console.log(`グラフ用日付処理:`, {
+            original: record[1],
+            parsed: workDate,
+            japanTime: japanTime,
+            monthKey: monthKey
+          });
+          
+          if (!monthlyData[monthKey]) {
+            monthlyData[monthKey] = {};
+            // 各項目を0で初期化
+            itemNames.forEach(itemName => {
+              monthlyData[monthKey][itemName] = 0;
+            });
+          }
+          
+          // 各項目の金額を集計
+          for (let i = 4; i < record.length && i < variableCostHeaders.length; i++) {
+            const itemName = variableCostHeaders[i];
+            if (itemName && itemName !== '記録日時' && itemName !== '作業日付' && itemName !== '備考' && itemName !== '合計') {
+              const amount = Number(record[i]) || 0;
+              monthlyData[monthKey][itemName] += amount;
+            }
+          }
+        }
+      });
+      
+      console.log('月別項目別データ集計結果:', monthlyData);
+      
+      // 月順にソート
+      const sortedMonths = Object.keys(monthlyData).sort();
+      const labels = sortedMonths.map(month => {
+        const [year, monthNum] = month.split('-');
+        return `${year}年${monthNum}月`;
+      });
+      
+      // 各項目のデータセットを作成
+      const datasets = itemNames.map((itemName, index) => {
+        const colors = [
+          'rgb(255, 99, 132)',   // 赤
+          'rgb(54, 162, 235)',   // 青
+          'rgb(255, 205, 86)',   // 黄
+          'rgb(75, 192, 192)',   // 緑
+          'rgb(153, 102, 255)',  // 紫
+          'rgb(255, 159, 64)',   // オレンジ
+          'rgb(199, 199, 199)',  // グレー
+          'rgb(83, 102, 255)',   // インディゴ
+          'rgb(255, 99, 132)',   // ピンク
+          'rgb(54, 162, 235)'    // ライトブルー
+        ];
+        
+        const data = sortedMonths.map(month => monthlyData[month][itemName] || 0);
+        
+        return {
+          label: itemName,
+          data: data,
+          backgroundColor: colors[index % colors.length],
+          borderColor: colors[index % colors.length],
+          borderWidth: 1,
+          fill: true,
+          stack: 'stack0' // 積み上げ用のスタックID
+        };
+      });
+      
+      console.log('グラフ用ラベル:', labels);
+      console.log('グラフ用データセット:', datasets);
+      
+      // グラフの描画
+      const canvas = document.getElementById('monthlyChart');
+      if (!canvas) {
+        console.error('月別グラフ用のcanvas要素が見つかりません');
+        return;
+      }
+      
+      // canvasのサイズを動的に設定
+      const chartWrapper = canvas.closest('.chart-wrapper');
+      if (chartWrapper) {
+        const rect = chartWrapper.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        console.log('Canvasサイズ設定:', rect.width, 'x', rect.height);
+      }
+      
+      const ctx = canvas.getContext('2d');
+      
+      // 既存のグラフがあれば破棄
+      if (window.monthlyChart && typeof window.monthlyChart.destroy === 'function') {
+        console.log('既存のグラフを破棄');
+        window.monthlyChart.destroy();
+      }
+      
+      // 新しいグラフを作成（積み上げ形式）
+      try {
+        window.monthlyChart = new Chart(ctx, {
+          type: 'bar', // 積み上げグラフ用にバーグラフに変更
+          data: {
+            labels: labels,
+            datasets: datasets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+              padding: {
+                top: 20,
+                right: 20,
+                bottom: 40,
+                left: 30
+              }
+            },
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  font: {
+                    family: 'Noto Sans JP, sans-serif',
+                    size: 12
+                  },
+                  color: '#333',
+                  usePointStyle: true,
+                  padding: 20,
+                  boxWidth: 12,
+                  boxHeight: 12
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                borderColor: '#fff',
+                borderWidth: 1,
+                callbacks: {
+                  label: function(context) {
+                    return `${context.dataset.label}: ¥${context.parsed.y.toLocaleString()}`;
+                  },
+                  afterBody: function(tooltipItems) {
+                    const total = tooltipItems.reduce((sum, tooltipItem) => {
+                      return sum + tooltipItem.parsed.y;
+                    }, 0);
+                    return `合計: ¥${total.toLocaleString()}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                display: true,
+                title: {
+                  display: true,
+                  text: '月',
+                  font: {
+                    family: 'Noto Sans JP, sans-serif',
+                    size: 14
+                  },
+                  color: '#333'
+                },
+                ticks: {
+                  font: {
+                    family: 'Noto Sans JP, sans-serif',
+                    size: 12
+                  },
+                  color: '#666'
+                },
+                stacked: true // 積み上げ表示
+              },
+              y: {
+                display: true,
+                title: {
+                  display: true,
+                  text: '金額 (円)',
+                  font: {
+                    family: 'Noto Sans JP, sans-serif',
+                    size: 14
+                  },
+                  color: '#333'
+                },
+                ticks: {
+                  font: {
+                    family: 'Noto Sans JP, sans-serif',
+                    size: 12
+                  },
+                  color: '#666',
+                  callback: function(value) {
+                    return '¥' + value.toLocaleString();
+                  }
+                },
+                stacked: true, // 積み上げ表示
+                beginAtZero: true,
+                grid: {
+                  color: '#e0e0e0',
+                  lineWidth: 1
+                }
+              }
+            }
+          }
+        });
+        
+        console.log('積み上げグラフの描画が完了しました');
+        
+        // ウィンドウリサイズ時の対応
+        window.addEventListener('resize', function() {
+          if (window.monthlyChart) {
+            console.log('ウィンドウリサイズ検出、グラフを再描画');
+            setTimeout(() => {
+              drawMonthlyChart(records);
+            }, 100);
+          }
+        });
+        
+      } catch (error) {
+        console.error('グラフの描画でエラーが発生しました:', error);
+      }
+    }
+  </script>
+</body>
+</html>
