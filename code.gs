@@ -6,13 +6,16 @@
  */
 function doGet(e) {
   try {
-    // URLに ?page=ai というパラメータが付いているかチェック
-    if (e.parameter.page === 'ai') {
-      // AI修正ツール用のページを表示
+    const page = e.parameter.page;
+
+    if (page === 'ai') {
       return HtmlService.createHtmlOutputFromFile('ai_interface')
         .setTitle('AI Project Modifier');
+    } else if (page === 'survey') {
+      return HtmlService.createHtmlOutputFromFile('survey')
+        .setTitle('AI勉強会 事前アンケート')
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
     } else {
-      // 通常の変動費入力アプリを表示
       const template = HtmlService.createTemplateFromFile('index');
       console.log('テンプレート作成完了');
       
@@ -475,6 +478,71 @@ function debugSpreadsheetInfo() {
 
   } catch (e) {
     console.error('debugSpreadsheetInfo Error:', e.toString());
+    console.error('エラーの詳細:', e.stack);
+    return { status: 'error', message: 'エラーが発生しました: ' + e.message };
+  }
+}
+
+/**
+ * AI勉強会 事前アンケートの回答をスプレッドシートに保存する関数
+ */
+function saveSurveyResponse(data) {
+  try {
+    console.log('=== saveSurveyResponse 開始 ===');
+    console.log('受信データ:', data);
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('AI勉強会アンケート');
+
+    if (!sheet) {
+      sheet = ss.insertSheet('AI勉強会アンケート');
+      const headers = [
+        '回答日時',
+        'お名前',
+        '所属部署・役職',
+        'AI使用頻度',
+        '使用ツール',
+        '使用場面',
+        '活用用途',
+        '自信度',
+        '課題・不安',
+        '勉強会への期待',
+        'その他'
+      ];
+      sheet.appendRow(headers);
+
+      const headerRange = sheet.getRange(1, 1, 1, headers.length);
+      headerRange.setFontWeight('bold');
+      headerRange.setBackground('#1A73E8');
+      headerRange.setFontColor('#FFFFFF');
+      sheet.setFrozenRows(1);
+
+      console.log('アンケートシートを新規作成しました');
+    }
+
+    const newRow = [
+      new Date(),
+      data.name || '',
+      data.department || '',
+      data.frequency || '',
+      data.tools || '',
+      data.scene || '',
+      data.usage || '',
+      data.confidence || '',
+      data.concerns || '',
+      data.expectations || '',
+      data.freetext || ''
+    ];
+
+    sheet.appendRow(newRow);
+
+    console.log('アンケート回答を保存しました');
+    console.log('=== saveSurveyResponse 完了 ===');
+
+    return { status: 'success', message: 'アンケートの回答を保存しました。' };
+
+  } catch (e) {
+    console.error('saveSurveyResponse Error:', e.toString());
     console.error('エラーの詳細:', e.stack);
     return { status: 'error', message: 'エラーが発生しました: ' + e.message };
   }
